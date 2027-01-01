@@ -159,6 +159,63 @@ def audit_config(cfg_path: Path) -> dict:
         else:
             record("DATA-01", "Data", "WAN ACL & anti-spoofing", "FAIL", "; ".join(issues))
 
+            # --- LAYER 2 PLANE (Switches Only) ---
+    is_switch = any(
+        any(c.startswith("switchport") for c in cmds)
+        for _, cmds in interfaces
+    )
+
+    if not is_switch:
+        record("L2-01", "Layer 2", "DHCP Snooping", "N/A", "Not a Layer 2 switch")
+        record("L2-02", "Layer 2", "Access port hardening", "N/A", "Not a Layer 2 switch")
+        record("L2-03", "Layer 2", "Trunk port hardening", "N/A", "Not a Layer 2 switch")
+    else:
+        # L2-01: DHCP Snooping enabled globally, per-VLAN, and with a trusted uplink
+        has_snoop = bool(re.search(r"^ip dhcp snooping$", text, re.MULTILINE))
+        has_snoop_vlan = bool(re.search(r"^ip dhcp snooping vlan\s+\S+", text, re.MULTILINE))
+        has_trust = any("ip dhcp snooping trust" in cmds for _, cmds in interfaces)
+        if has_snoop and has_snoop_vlan and has_trust:
+            record("L2-01", "Layer 2", "DHCP Snooping", "PASS", "Global, VLAN snooping, and trusted uplink configured")
+        else:
+            missing = [
+                lbl for lbl, ok in [
+                    ("global snooping", has_snoop),
+                    ("VLAN snooping", has_snoop_vlan),
+                    ("trusted port", has_trust),
+                ] if not ok
+            ]
+            record("L2-01", "Layer 2", "DHCP Snooping", "FAIL", f"Missing: {', '.join(missing)}")
+
+        # L2-02: Active access ports require PortFast, BPDU Guard, and Port Security
+        access_issues = []
+        for hdr, cmds in interfaces:
+            if "switchport mode access" in cmds and "shutdown" not in cmds:
+                for req in ("spanning-tree portfast", "spanning-tree bpduguard enable", "switchport port-security"):
+                    if req not in cmds:
+                        access_issues.append(f"{hdr} missing '{req}'")
+        if not access_issues:
+            record("L2-02", "Layer 2", "Access port hardening", "PASS", "Active access ports enforce PortFast, BPDU Guard & Port Security")
+        else:
+            record("L2-02", "Layer 2", "Access port hardening", "FAIL", "; ".join(access_issues))
+
+        # L2-03: Trunk ports disable DTP, restrict VLANs, and avoid native VLAN 1
+        trunk_issues = []
+        for hdr, cmds in interfaces:
+            if "switchport mode trunk" in cmds:
+                if "switchport nonegotiate" not in cmds:
+                    trunk_issues.append(f"{hdr} missing 'switchport nonegotiate'")
+                if not any(c.startswith("switchport trunk allowed vlan") for c in cmds):
+                    trunk_issues.append(f"{hdr} missing allowed VLAN list")
+                native_match = next(
+                    (re.match(r"^switchport trunk native vlan\s+(\d+)$", c) for c in cmds if c.startswith("switchport trunk native vlan")),
+                    None,
+                )
+                if not native_match or int(native_match.group(1)) == 1:
+                    trunk_issues.append(f"{hdr} uses default/unset native VLAN")
+        if not trunk_issues:
+            record("L2-03", "Layer 2", "Trunk port hardening", "PASS", "Trunks disable DTP, prune VLANs, and move native VLAN off VLAN 1")
+        else:
+            record("L2-03", "Layer 2", "Trunk port hardening", "FAIL", "; ".join(trunk_issues))
     scored = [c for c in checks if c["status"] != "N/A"]
     passed = sum(1 for c in scored if c["status"] == "PASS")
     score_pct = (passed / len(scored) * 100) if scored else 100.0

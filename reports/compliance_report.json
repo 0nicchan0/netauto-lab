@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-01 22:38:33",
+  "generated_at": "2027-01-01 23:09:17",
   "devices": [
     {
       "hostname": "R1-CORE",
@@ -71,6 +71,30 @@
           "check": "WAN ACL & anti-spoofing",
           "status": "PASS",
           "detail": "Outside interface ACL present with no RFC1918 source permits"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "L2-01",
+          "plane": "Layer 2",
+          "check": "DHCP Snooping",
+          "status": "N/A",
+          "detail": "Not a Layer 2 switch"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "L2-02",
+          "plane": "Layer 2",
+          "check": "Access port hardening",
+          "status": "N/A",
+          "detail": "Not a Layer 2 switch"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "L2-03",
+          "plane": "Layer 2",
+          "check": "Trunk port hardening",
+          "status": "N/A",
+          "detail": "Not a Layer 2 switch"
         }
       ]
     },
@@ -144,6 +168,127 @@
           "check": "WAN ACL & anti-spoofing",
           "status": "N/A",
           "detail": "No ISP/outside interface on this device"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "L2-01",
+          "plane": "Layer 2",
+          "check": "DHCP Snooping",
+          "status": "N/A",
+          "detail": "Not a Layer 2 switch"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "L2-02",
+          "plane": "Layer 2",
+          "check": "Access port hardening",
+          "status": "N/A",
+          "detail": "Not a Layer 2 switch"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "L2-03",
+          "plane": "Layer 2",
+          "check": "Trunk port hardening",
+          "status": "N/A",
+          "detail": "Not a Layer 2 switch"
+        }
+      ]
+    },
+    {
+      "hostname": "SW1-BRANCH",
+      "file": "configs/SW1-BRANCH.cfg",
+      "passed": 9,
+      "total_applicable": 9,
+      "score_pct": 100.0,
+      "checks": [
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-01",
+          "plane": "Management",
+          "check": "Password encryption",
+          "status": "PASS",
+          "detail": "service password-encryption enabled"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-02",
+          "plane": "Management",
+          "check": "SSH v2 enforced",
+          "status": "PASS",
+          "detail": "ip ssh version 2 configured"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-03",
+          "plane": "Management",
+          "check": "VTY SSH-only transport",
+          "status": "PASS",
+          "detail": "All VTY lines restrict transport to SSH"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-04",
+          "plane": "Management",
+          "check": "VTY idle timeout",
+          "status": "PASS",
+          "detail": "exec-timeout set between 1 and 15 minutes"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-05",
+          "plane": "Management",
+          "check": "NTP & Syslog",
+          "status": "PASS",
+          "detail": "Both NTP server and Syslog host configured"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-06",
+          "plane": "Management",
+          "check": "Login banner",
+          "status": "PASS",
+          "detail": "Authorized access banner present"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "CTRL-01",
+          "plane": "Control",
+          "check": "OSPF passive interfaces",
+          "status": "N/A",
+          "detail": "OSPF not configured on this device"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "DATA-01",
+          "plane": "Data",
+          "check": "WAN ACL & anti-spoofing",
+          "status": "N/A",
+          "detail": "No ISP/outside interface on this device"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "L2-01",
+          "plane": "Layer 2",
+          "check": "DHCP Snooping",
+          "status": "PASS",
+          "detail": "Global, VLAN snooping, and trusted uplink configured"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "L2-02",
+          "plane": "Layer 2",
+          "check": "Access port hardening",
+          "status": "PASS",
+          "detail": "Active access ports enforce PortFast, BPDU Guard & Port Security"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "L2-03",
+          "plane": "Layer 2",
+          "check": "Trunk port hardening",
+          "status": "PASS",
+          "detail": "Trunks disable DTP, prune VLANs, and move native VLAN off VLAN 1"
         }
       ]
     }

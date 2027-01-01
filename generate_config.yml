@@ -1,9 +1,10 @@
 ---
-- name: Generate and audit Cisco router configurations locally
+- name: Generate and audit Cisco network configurations locally
   hosts: local
   gather_facts: false
   vars_files:
     - router_vars.yml
+    - switch_vars.yml
 
   tasks:
     - name: Ensure configs output directory exists
@@ -12,12 +13,21 @@
         state: directory
         mode: "0755"
 
-    - name: Render Cisco IOS config files from Jinja2 template
+    - name: Render Cisco router config files from Jinja2 template
       ansible.builtin.template:
         src: templates/cisco_router.j2
         dest: "{{ playbook_dir }}/configs/{{ item.hostname }}.cfg"
         mode: "0644"
       loop: "{{ routers }}"
+      loop_control:
+        label: "{{ item.hostname }}"
+
+    - name: Render Cisco switch config files from Jinja2 template
+      ansible.builtin.template:
+        src: templates/cisco_switch.j2
+        dest: "{{ playbook_dir }}/configs/{{ item.hostname }}.cfg"
+        mode: "0644"
+      loop: "{{ switches }}"
       loop_control:
         label: "{{ item.hostname }}"
 
@@ -42,4 +52,4 @@
 
     - name: Ready for deployment (runs only if compliance gate passes)
       ansible.builtin.debug:
-        msg: "All configs verified — safe to push to routers."
+        msg: "All configs verified — safe to push to devices."

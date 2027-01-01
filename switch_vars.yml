@@ -1,0 +1,39 @@
+---
+switches:
+  - hostname: SW1-BRANCH
+    vlans:
+      - id: 10
+        name: STAFF-VLAN
+      - id: 20
+        name: GUEST-VLAN
+      - id: 99
+        name: MGMT-VLAN
+      - id: 999
+        name: BLACKHOLE
+    mgmt_svi:
+      vlan: 99
+      ip: 10.20.99.2
+      mask: 255.255.255.0
+      gateway: 10.20.99.1
+    dhcp_snooping:
+      enabled: true
+      vlans: "10,20"
+    trunk_ports:
+      - name: GigabitEthernet0/1
+        description: Uplink Trunk to R2-BRANCH
+        native_vlan: 1
+        allowed_vlans: "10,20,99"
+        dhcp_trust: true
+    access_ports:
+      - name: FastEthernet0/1
+        description: Staff Workstation
+        vlan: 10
+        max_mac: 2
+      - name: FastEthernet0/2
+        description: Guest Port
+        vlan: 20
+        max_mac: 1
+      - name: range FastEthernet0/3-24
+        description: Unused Ports (Quarantined)
+        vlan: 999
+        unused: true
