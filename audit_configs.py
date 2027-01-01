@@ -107,6 +107,54 @@ def audit_config(cfg_path: Path) -> dict:
     else:
         record("MGMT-06", "Management", "Login banner", "FAIL", "No MOTD or login banner configured")
 
+    # MGMT-07: AAA & centralized RADIUS/TACACS+ authentication with local fallback
+    has_aaa = bool(re.search(r"^aaa new-model$", text, re.MULTILINE))
+    has_auth_login = bool(
+        re.search(r"^aaa authentication login default group \S+ local$", text, re.MULTILINE)
+    )
+    has_aaa_server = bool(re.search(r"^(radius|tacacs) server\s+\S+", text, re.MULTILINE))
+    if has_aaa and has_auth_login and has_aaa_server:
+        record(
+            "MGMT-07",
+            "Management",
+            "AAA & RADIUS auth",
+            "PASS",
+            "aaa new-model, server, and default login with local fallback configured",
+        )
+    else:
+        missing = [
+            lbl for lbl, ok in [
+                ("aaa new-model", has_aaa),
+                ("login fallback", has_auth_login),
+                ("RADIUS/TACACS server", has_aaa_server),
+            ] if not ok
+        ]
+        record("MGMT-07", "Management", "AAA & RADIUS auth", "FAIL", f"Missing: {', '.join(missing)}")
+
+    # MGMT-08: Encrypted SNMPv3 (authPriv) with no legacy SNMPv1/v2c communities
+    has_legacy_snmp = bool(re.search(r"^snmp-server community\s+", text, re.MULTILINE))
+    has_snmpv3_group = bool(re.search(r"^snmp-server group\s+\S+\s+v3\s+priv\b", text, re.MULTILINE))
+    has_snmpv3_user = bool(
+        re.search(r"^snmp-server user\s+\S+\s+\S+\s+v3\s+auth\s+sha\b.*\bpriv\s+aes\b", text, re.MULTILINE)
+    )
+    if not has_legacy_snmp and has_snmpv3_group and has_snmpv3_user:
+        record(
+            "MGMT-08",
+            "Management",
+            "SNMPv3 authPriv",
+            "PASS",
+            "SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings",
+        )
+    else:
+        issues = []
+        if has_legacy_snmp:
+            issues.append("insecure snmp-server community present")
+        if not has_snmpv3_group:
+            issues.append("missing SNMPv3 priv group")
+        if not has_snmpv3_user:
+            issues.append("missing SNMPv3 SHA+AES user")
+        record("MGMT-08", "Management", "SNMPv3 authPriv", "FAIL", "; ".join(issues))
+        
     # --- CONTROL PLANE ---
     # CTRL-01: OSPF passive interfaces
     ospf_blocks = get_blocks(lines, r"^router ospf\b")

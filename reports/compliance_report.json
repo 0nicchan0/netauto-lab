@@ -1,11 +1,11 @@
 {
-  "generated_at": "2027-01-01 23:40:07",
+  "generated_at": "2027-01-01 23:59:56",
   "devices": [
     {
       "hostname": "R1-CORE",
       "file": "configs/R1-CORE.cfg",
-      "passed": 8,
-      "total_applicable": 8,
+      "passed": 10,
+      "total_applicable": 10,
       "score_pct": 100.0,
       "checks": [
         {
@@ -55,6 +55,22 @@
           "check": "Login banner",
           "status": "PASS",
           "detail": "Authorized access banner present"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-07",
+          "plane": "Management",
+          "check": "AAA & RADIUS auth",
+          "status": "PASS",
+          "detail": "aaa new-model, server, and default login with local fallback configured"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-08",
+          "plane": "Management",
+          "check": "SNMPv3 authPriv",
+          "status": "PASS",
+          "detail": "SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings"
         },
         {
           "hostname": "R1-CORE",
@@ -101,8 +117,8 @@
     {
       "hostname": "R2-BRANCH",
       "file": "configs/R2-BRANCH.cfg",
-      "passed": 7,
-      "total_applicable": 7,
+      "passed": 9,
+      "total_applicable": 9,
       "score_pct": 100.0,
       "checks": [
         {
@@ -152,6 +168,22 @@
           "check": "Login banner",
           "status": "PASS",
           "detail": "Authorized access banner present"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-07",
+          "plane": "Management",
+          "check": "AAA & RADIUS auth",
+          "status": "PASS",
+          "detail": "aaa new-model, server, and default login with local fallback configured"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-08",
+          "plane": "Management",
+          "check": "SNMPv3 authPriv",
+          "status": "PASS",
+          "detail": "SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings"
         },
         {
           "hostname": "R2-BRANCH",
@@ -198,8 +230,8 @@
     {
       "hostname": "SW1-BRANCH",
       "file": "configs/SW1-BRANCH.cfg",
-      "passed": 9,
-      "total_applicable": 9,
+      "passed": 11,
+      "total_applicable": 11,
       "score_pct": 100.0,
       "checks": [
         {
@@ -249,6 +281,22 @@
           "check": "Login banner",
           "status": "PASS",
           "detail": "Authorized access banner present"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-07",
+          "plane": "Management",
+          "check": "AAA & RADIUS auth",
+          "status": "PASS",
+          "detail": "aaa new-model, server, and default login with local fallback configured"
+        },
+        {
+          "hostname": "SW1-BRANCH",
+          "rule_id": "MGMT-08",
+          "plane": "Management",
+          "check": "SNMPv3 authPriv",
+          "status": "PASS",
+          "detail": "SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings"
         },
         {
           "hostname": "SW1-BRANCH",
