@@ -1,0 +1,45 @@
+---
+- name: Generate and audit Cisco router configurations locally
+  hosts: local
+  gather_facts: false
+  vars_files:
+    - router_vars.yml
+
+  tasks:
+    - name: Ensure configs output directory exists
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/configs"
+        state: directory
+        mode: "0755"
+
+    - name: Render Cisco IOS config files from Jinja2 template
+      ansible.builtin.template:
+        src: templates/cisco_router.j2
+        dest: "{{ playbook_dir }}/configs/{{ item.hostname }}.cfg"
+        mode: "0644"
+      loop: "{{ routers }}"
+      loop_control:
+        label: "{{ item.hostname }}"
+
+    - name: Run Python compliance audit against generated configs
+      ansible.builtin.command:
+        cmd: "{{ playbook_dir }}/.venv/bin/python3 audit_configs.py"
+        chdir: "{{ playbook_dir }}"
+      register: audit_result
+      changed_when: false
+      failed_when: false
+
+    - name: Display compliance audit report
+      ansible.builtin.debug:
+        var: audit_result.stdout_lines
+
+    - name: Enforce 100% compliance gate before deployment
+      ansible.builtin.assert:
+        that:
+          - audit_result.rc == 0
+        fail_msg: "BLOCKED: Compliance audit failed! Fix findings in reports/compliance_report.csv before deploying."
+        success_msg: "PASSED: All generated configs meet the security baseline."
+
+    - name: Ready for deployment (runs only if compliance gate passes)
+      ansible.builtin.debug:
+        msg: "All configs verified — safe to push to routers."

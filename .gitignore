@@ -1,0 +1,10 @@
+# Python virtual environment & cache
+.venv/
+__pycache__/
+*.py[cod]
+
+# Runtime logs, backups & local secrets
+health_log.txt
+backups/
+*.retry
+.env

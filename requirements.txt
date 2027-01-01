@@ -1,0 +1,7 @@
+ansible
+ansible-pylibssh
+netmiko
+nornir
+nornir-netmiko
+nornir-utils
+requests

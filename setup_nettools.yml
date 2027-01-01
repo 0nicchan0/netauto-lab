@@ -1,0 +1,37 @@
+---
+- name: Set up local networking toolkit on Ubuntu WSL
+  hosts: local
+  gather_facts: false
+
+  tasks:
+    - name: Update apt package cache
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install core networking and recon utilities
+      become: true
+      ansible.builtin.apt:
+        name:
+          - nmap
+          - mtr-tiny
+          - traceroute
+          - whois
+          - dnsutils
+        state: present
+
+    - name: Ensure a reports directory exists in the workspace
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/reports"
+        state: directory
+        mode: "0755"
+
+    - name: Check installed nmap version
+      ansible.builtin.command: nmap --version
+      register: nmap_check
+      changed_when: false
+
+    - name: Print confirmation message
+      ansible.builtin.debug:
+        msg: "Toolkit ready! {{ nmap_check.stdout_lines[0] }}"

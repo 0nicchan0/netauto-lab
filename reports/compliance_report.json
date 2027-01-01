@@ -1,0 +1,151 @@
+{
+  "generated_at": "2027-01-01 22:11:25",
+  "devices": [
+    {
+      "hostname": "R1-CORE",
+      "file": "configs/R1-CORE.cfg",
+      "passed": 8,
+      "total_applicable": 8,
+      "score_pct": 100.0,
+      "checks": [
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-01",
+          "plane": "Management",
+          "check": "Password encryption",
+          "status": "PASS",
+          "detail": "service password-encryption enabled"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-02",
+          "plane": "Management",
+          "check": "SSH v2 enforced",
+          "status": "PASS",
+          "detail": "ip ssh version 2 configured"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-03",
+          "plane": "Management",
+          "check": "VTY SSH-only transport",
+          "status": "PASS",
+          "detail": "All VTY lines restrict transport to SSH"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-04",
+          "plane": "Management",
+          "check": "VTY idle timeout",
+          "status": "PASS",
+          "detail": "exec-timeout set between 1 and 15 minutes"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-05",
+          "plane": "Management",
+          "check": "NTP & Syslog",
+          "status": "PASS",
+          "detail": "Both NTP server and Syslog host configured"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "MGMT-06",
+          "plane": "Management",
+          "check": "Login banner",
+          "status": "PASS",
+          "detail": "Authorized access banner present"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "CTRL-01",
+          "plane": "Control",
+          "check": "OSPF passive interfaces",
+          "status": "PASS",
+          "detail": "Passive interfaces configured under OSPF"
+        },
+        {
+          "hostname": "R1-CORE",
+          "rule_id": "DATA-01",
+          "plane": "Data",
+          "check": "WAN ACL & anti-spoofing",
+          "status": "PASS",
+          "detail": "Outside interface ACL present with no RFC1918 source permits"
+        }
+      ]
+    },
+    {
+      "hostname": "R2-BRANCH",
+      "file": "configs/R2-BRANCH.cfg",
+      "passed": 7,
+      "total_applicable": 7,
+      "score_pct": 100.0,
+      "checks": [
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-01",
+          "plane": "Management",
+          "check": "Password encryption",
+          "status": "PASS",
+          "detail": "service password-encryption enabled"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-02",
+          "plane": "Management",
+          "check": "SSH v2 enforced",
+          "status": "PASS",
+          "detail": "ip ssh version 2 configured"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-03",
+          "plane": "Management",
+          "check": "VTY SSH-only transport",
+          "status": "PASS",
+          "detail": "All VTY lines restrict transport to SSH"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-04",
+          "plane": "Management",
+          "check": "VTY idle timeout",
+          "status": "PASS",
+          "detail": "exec-timeout set between 1 and 15 minutes"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-05",
+          "plane": "Management",
+          "check": "NTP & Syslog",
+          "status": "PASS",
+          "detail": "Both NTP server and Syslog host configured"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "MGMT-06",
+          "plane": "Management",
+          "check": "Login banner",
+          "status": "PASS",
+          "detail": "Authorized access banner present"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "CTRL-01",
+          "plane": "Control",
+          "check": "OSPF passive interfaces",
+          "status": "PASS",
+          "detail": "Passive interfaces configured under OSPF"
+        },
+        {
+          "hostname": "R2-BRANCH",
+          "rule_id": "DATA-01",
+          "plane": "Data",
+          "check": "WAN ACL & anti-spoofing",
+          "status": "N/A",
+          "detail": "No ISP/outside interface on this device"
+        }
+      ]
+    }
+  ]
+}

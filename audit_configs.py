@@ -1,0 +1,227 @@
+import csv
+import json
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+CONFIGS_DIR = Path("configs")
+REPORTS_DIR = Path("reports")
+
+RFC1918_PERMIT_RE = re.compile(
+    r"^permit\s+\S+\s+"
+    r"(10\.\d+\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|192\.168\.\d+\.\d+)\b",
+    re.IGNORECASE,
+)
+
+
+def get_blocks(lines: list[str], header_regex: str) -> list[tuple[str, list[str]]]:
+    """Extract top-level Cisco IOS config blocks and their indented child lines."""
+    blocks = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        if not line.startswith(" ") and re.match(header_regex, line):
+            header = line.strip()
+            children = []
+            i += 1
+            while i < len(lines) and lines[i].startswith(" "):
+                children.append(lines[i].strip())
+                i += 1
+            blocks.append((header, children))
+        else:
+            i += 1
+    return blocks
+
+
+def audit_config(cfg_path: Path) -> dict:
+    """Run Management, Control, and Data plane checks against a single .cfg file."""
+    text = cfg_path.read_text()
+    lines = text.splitlines()
+
+    hostname_match = re.search(r"^hostname\s+(\S+)", text, re.MULTILINE)
+    hostname = hostname_match.group(1) if hostname_match else cfg_path.stem
+
+    checks = []
+
+    def record(rule_id: str, plane: str, name: str, status: str, detail: str) -> None:
+        checks.append({
+            "hostname": hostname,
+            "rule_id": rule_id,
+            "plane": plane,
+            "check": name,
+            "status": status,
+            "detail": detail,
+        })
+
+    # --- MANAGEMENT PLANE ---
+    # MGMT-01: Password encryption
+    if re.search(r"^service password-encryption$", text, re.MULTILINE):
+        record("MGMT-01", "Management", "Password encryption", "PASS", "service password-encryption enabled")
+    else:
+        record("MGMT-01", "Management", "Password encryption", "FAIL", "Missing 'service password-encryption'")
+
+    # MGMT-02: SSH version 2
+    if re.search(r"^ip ssh version 2$", text, re.MULTILINE):
+        record("MGMT-02", "Management", "SSH v2 enforced", "PASS", "ip ssh version 2 configured")
+    else:
+        record("MGMT-02", "Management", "SSH v2 enforced", "FAIL", "Missing 'ip ssh version 2'")
+
+    # MGMT-03 & MGMT-04: VTY transport & idle timeout
+    vty_blocks = get_blocks(lines, r"^line vty\b")
+    if not vty_blocks:
+        record("MGMT-03", "Management", "VTY SSH-only transport", "FAIL", "No 'line vty' section found")
+        record("MGMT-04", "Management", "VTY idle timeout", "FAIL", "No 'line vty' section found")
+    else:
+        bad_transport = [
+            hdr for hdr, cmds in vty_blocks
+            if not any(re.match(r"^transport input ssh$", c) for c in cmds)
+        ]
+        if not bad_transport:
+            record("MGMT-03", "Management", "VTY SSH-only transport", "PASS", "All VTY lines restrict transport to SSH")
+        else:
+            record("MGMT-03", "Management", "VTY SSH-only transport", "FAIL", f"SSH-only missing on: {', '.join(bad_transport)}")
+
+        bad_timeout = []
+        for hdr, cmds in vty_blocks:
+            timeout_match = next((re.match(r"^exec-timeout\s+(\d+)", c) for c in cmds if c.startswith("exec-timeout")), None)
+            if not timeout_match or not (1 <= int(timeout_match.group(1)) <= 15):
+                bad_timeout.append(hdr)
+        if not bad_timeout:
+            record("MGMT-04", "Management", "VTY idle timeout", "PASS", "exec-timeout set between 1 and 15 minutes")
+        else:
+            record("MGMT-04", "Management", "VTY idle timeout", "FAIL", f"Missing/invalid exec-timeout on: {', '.join(bad_timeout)}")
+
+    # MGMT-05: Centralized logging & NTP
+    has_ntp = bool(re.search(r"^ntp server\s+\S+", text, re.MULTILINE))
+    has_log = bool(re.search(r"^logging host\s+\S+", text, re.MULTILINE))
+    if has_ntp and has_log:
+        record("MGMT-05", "Management", "NTP & Syslog", "PASS", "Both NTP server and Syslog host configured")
+    else:
+        missing = [item for item, ok in [("NTP", has_ntp), ("Syslog", has_log)] if not ok]
+        record("MGMT-05", "Management", "NTP & Syslog", "FAIL", f"Missing: {', '.join(missing)}")
+
+    # MGMT-06: Legal login/MOTD banner
+    if re.search(r"^banner\s+(motd|login)\b", text, re.MULTILINE):
+        record("MGMT-06", "Management", "Login banner", "PASS", "Authorized access banner present")
+    else:
+        record("MGMT-06", "Management", "Login banner", "FAIL", "No MOTD or login banner configured")
+
+    # --- CONTROL PLANE ---
+    # CTRL-01: OSPF passive interfaces
+    ospf_blocks = get_blocks(lines, r"^router ospf\b")
+    if not ospf_blocks:
+        record("CTRL-01", "Control", "OSPF passive interfaces", "N/A", "OSPF not configured on this device")
+    else:
+        has_passive = any(
+            any(c.startswith("passive-interface") for c in cmds)
+            for _, cmds in ospf_blocks
+        )
+        if has_passive:
+            record("CTRL-01", "Control", "OSPF passive interfaces", "PASS", "Passive interfaces configured under OSPF")
+        else:
+            record("CTRL-01", "Control", "OSPF passive interfaces", "FAIL", "OSPF active without any passive-interface hardening")
+
+    # --- DATA PLANE ---
+    # DATA-01: External/ISP inbound ACL & anti-spoofing check
+    interfaces = get_blocks(lines, r"^interface\s+")
+    acls = {
+        hdr.split()[-1]: cmds
+        for hdr, cmds in get_blocks(lines, r"^ip access-list extended\s+")
+    }
+
+    outside_intfs = [
+        (hdr, cmds) for hdr, cmds in interfaces
+        if "ip nat outside" in cmds
+        or any(re.search(r"^description\b.*\bISP\b", c, re.IGNORECASE) for c in cmds)
+    ]
+
+    if not outside_intfs:
+        record("DATA-01", "Data", "WAN ACL & anti-spoofing", "N/A", "No ISP/outside interface on this device")
+    else:
+        issues = []
+        for hdr, cmds in outside_intfs:
+            acl_match = next((re.match(r"^ip access-group\s+(\S+)\s+in$", c) for c in cmds if c.startswith("ip access-group")), None)
+            if not acl_match:
+                issues.append(f"{hdr} has no inbound ACL")
+                continue
+            acl_name = acl_match.group(1)
+            acl_rules = acls.get(acl_name, [])
+            if not acl_rules:
+                issues.append(f"ACL '{acl_name}' referenced on {hdr} is undefined")
+                continue
+            for rule in acl_rules:
+                if RFC1918_PERMIT_RE.match(rule):
+                    issues.append(f"{acl_name} permits private RFC1918 source: '{rule}'")
+
+        if not issues:
+            record("DATA-01", "Data", "WAN ACL & anti-spoofing", "PASS", "Outside interface ACL present with no RFC1918 source permits")
+        else:
+            record("DATA-01", "Data", "WAN ACL & anti-spoofing", "FAIL", "; ".join(issues))
+
+    scored = [c for c in checks if c["status"] != "N/A"]
+    passed = sum(1 for c in scored if c["status"] == "PASS")
+    score_pct = (passed / len(scored) * 100) if scored else 100.0
+
+    return {
+        "hostname": hostname,
+        "file": str(cfg_path),
+        "passed": passed,
+        "total_applicable": len(scored),
+        "score_pct": round(score_pct, 1),
+        "checks": checks,
+    }
+
+
+def main() -> None:
+    cfg_files = sorted(CONFIGS_DIR.glob("*.cfg"))
+    if not cfg_files:
+        print(f"[!] No .cfg files found in {CONFIGS_DIR}/")
+        sys.exit(1)
+        return
+
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"\n=== Cisco Config Compliance Audit ({timestamp}) ===")
+
+    all_results = []
+    flat_rows = []
+
+    for cfg_file in cfg_files:
+        result = audit_config(cfg_file)
+        all_results.append(result)
+        flat_rows.extend(result["checks"])
+
+        print(
+            f"\n[{result['hostname']}] ({result['file']}) — "
+            f"Score: {result['passed']}/{result['total_applicable']} ({result['score_pct']}%)"
+        )
+        print(f"{'ID':<9} {'PLANE':<12} {'CHECK':<25} {'STATUS':<7} {'DETAIL'}")
+        print("-" * 92)
+        for c in result["checks"]:
+            print(
+                f"{c['rule_id']:<9} {c['plane']:<12} {c['check']:<25} "
+                f"{c['status']:<7} {c['detail']}"
+            )
+
+    # Save audit artifacts into reports/
+    REPORTS_DIR.mkdir(exist_ok=True)
+    json_path = REPORTS_DIR / "compliance_report.json"
+    csv_path = REPORTS_DIR / "compliance_report.csv"
+
+    json_path.write_text(json.dumps({"generated_at": timestamp, "devices": all_results}, indent=2))
+    with csv_path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["hostname", "rule_id", "plane", "check", "status", "detail"])
+        writer.writeheader()
+        writer.writerows(flat_rows)
+
+    total_fails = sum(1 for r in flat_rows if r["status"] == "FAIL")
+    print(f"\nReports saved to {csv_path} and {json_path}")
+    if total_fails:
+        print(f"[!] Audit finished with {total_fails} compliance failure(s).")
+        sys.exit(1)
+    else:
+        print("[OK] All devices are 100% compliant.")
+
+
+if __name__ == "__main__":
+    main()

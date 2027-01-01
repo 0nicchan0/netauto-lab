@@ -1,0 +1,101 @@
+---
+domain_name: lab.local
+ntp_server: 10.0.0.10
+syslog_server: 10.0.0.20
+
+routers:
+  - hostname: R1-CORE
+    interfaces:
+      - name: GigabitEthernet0/0
+        description: Uplink to ISP
+        ip: 203.0.113.2
+        mask: 255.255.255.252
+        acl_in: WAN-EDGE-IN
+        nat_role: outside
+      - name: GigabitEthernet0/1
+        description: Internal LAN Gateway
+        ip: 10.10.10.1
+        mask: 255.255.255.0
+        nat_role: inside
+      - name: GigabitEthernet0/2
+        description: P2P Link to R2-BRANCH
+        ip: 192.168.10.1
+        mask: 255.255.255.252
+        nat_role: inside
+    ospf:
+      process_id: 1
+      router_id: 1.1.1.1
+      default_originate: true
+      passive_interfaces:
+        - GigabitEthernet0/0
+        - GigabitEthernet0/1
+      networks:
+        - address: 192.168.10.0
+          wildcard: 0.0.0.3
+          area: 0
+        - address: 10.10.10.0
+          wildcard: 0.0.0.255
+          area: 0
+    static_routes:
+      - dest: 0.0.0.0
+        mask: 0.0.0.0
+        next_hop: 203.0.113.1
+    nat:
+      acl_name: NAT-INSIDE
+      outside_interface: GigabitEthernet0/0
+      inside_subnets:
+        - network: 10.10.10.0
+          wildcard: 0.0.0.255
+        - network: 10.20.10.0
+          wildcard: 0.0.0.255
+        - network: 10.20.20.0
+          wildcard: 0.0.0.255
+    acls:
+      - name: WAN-EDGE-IN
+        rules:
+          - permit tcp host 198.51.100.10 any eq 22
+          - permit tcp any any established
+          - deny tcp any any eq 23 log
+          - deny ip any any log
+
+  - hostname: R2-BRANCH
+    interfaces:
+      - name: GigabitEthernet0/0
+        description: WAN Link to R1-CORE
+        ip: 192.168.10.2
+        mask: 255.255.255.252
+      - name: GigabitEthernet0/1
+        description: Trunk to Branch Switch (Router-on-a-Stick)
+    vlan_parent: GigabitEthernet0/1
+    vlans:
+      - id: 10
+        name: STAFF-VLAN
+        ip: 10.20.10.1
+        mask: 255.255.255.0
+      - id: 20
+        name: GUEST-VLAN
+        ip: 10.20.20.1
+        mask: 255.255.255.0
+        acl_in: GUEST-ISOLATION
+    ospf:
+      process_id: 1
+      router_id: 2.2.2.2
+      passive_interfaces:
+        - GigabitEthernet0/1.10
+        - GigabitEthernet0/1.20
+      networks:
+        - address: 192.168.10.0
+          wildcard: 0.0.0.3
+          area: 0
+        - address: 10.20.10.0
+          wildcard: 0.0.0.255
+          area: 0
+        - address: 10.20.20.0
+          wildcard: 0.0.0.255
+          area: 0
+    acls:
+      - name: GUEST-ISOLATION
+        rules:
+          - deny ip 10.20.20.0 0.0.0.255 10.20.10.0 0.0.0.255 log
+          - deny ip 10.20.20.0 0.0.0.255 10.10.10.0 0.0.0.255 log
+          - permit ip 10.20.20.0 0.0.0.255 any

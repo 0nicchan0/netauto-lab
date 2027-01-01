@@ -1,0 +1,17 @@
+hostname,rule_id,plane,check,status,detail
+R1-CORE,MGMT-01,Management,Password encryption,PASS,service password-encryption enabled
+R1-CORE,MGMT-02,Management,SSH v2 enforced,PASS,ip ssh version 2 configured
+R1-CORE,MGMT-03,Management,VTY SSH-only transport,PASS,All VTY lines restrict transport to SSH
+R1-CORE,MGMT-04,Management,VTY idle timeout,PASS,exec-timeout set between 1 and 15 minutes
+R1-CORE,MGMT-05,Management,NTP & Syslog,PASS,Both NTP server and Syslog host configured
+R1-CORE,MGMT-06,Management,Login banner,PASS,Authorized access banner present
+R1-CORE,CTRL-01,Control,OSPF passive interfaces,PASS,Passive interfaces configured under OSPF
+R1-CORE,DATA-01,Data,WAN ACL & anti-spoofing,PASS,Outside interface ACL present with no RFC1918 source permits
+R2-BRANCH,MGMT-01,Management,Password encryption,PASS,service password-encryption enabled
+R2-BRANCH,MGMT-02,Management,SSH v2 enforced,PASS,ip ssh version 2 configured
+R2-BRANCH,MGMT-03,Management,VTY SSH-only transport,PASS,All VTY lines restrict transport to SSH
+R2-BRANCH,MGMT-04,Management,VTY idle timeout,PASS,exec-timeout set between 1 and 15 minutes
+R2-BRANCH,MGMT-05,Management,NTP & Syslog,PASS,Both NTP server and Syslog host configured
+R2-BRANCH,MGMT-06,Management,Login banner,PASS,Authorized access banner present
+R2-BRANCH,CTRL-01,Control,OSPF passive interfaces,PASS,Passive interfaces configured under OSPF
+R2-BRANCH,DATA-01,Data,WAN ACL & anti-spoofing,N/A,No ISP/outside interface on this device
