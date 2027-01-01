@@ -3,6 +3,22 @@ domain_name: lab.local
 ntp_server: 10.0.0.10
 syslog_server: 10.0.0.20
 
+aaa:
+  server_name: RADIUS-PRIMARY
+  server_ip: 10.0.0.30
+  auth_port: 1812
+  acct_port: 1813
+  group_name: RADIUS-SERVERS
+  # Lab placeholder — encrypt with Ansible Vault in production
+  key: LabRadiusKey_ChangeMe
+
+snmpv3:
+  group: NETOPS-RO
+  user: netops-monitor
+  # Lab placeholders — encrypt with Ansible Vault in production
+  auth_pass: LabAuthPass_ChangeMe
+  priv_pass: LabPrivPass_ChangeMe
+
 routers:
   - hostname: R1-CORE
     interfaces:

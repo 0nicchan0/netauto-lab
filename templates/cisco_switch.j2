@@ -11,6 +11,27 @@ ip ssh version 2
 ntp server {{ ntp_server }}
 logging host {{ syslog_server }}
 !
+{% if aaa is defined %}
+aaa new-model
+!
+radius server {{ aaa.server_name }}
+ address ipv4 {{ aaa.server_ip }} auth-port {{ aaa.auth_port }} acct-port {{ aaa.acct_port }}
+ key 0 {{ aaa.key }}
+!
+aaa group server radius {{ aaa.group_name }}
+ server name {{ aaa.server_name }}
+!
+aaa authentication login default group {{ aaa.group_name }} local
+aaa authorization exec default group {{ aaa.group_name }} local
+aaa accounting exec default start-stop group {{ aaa.group_name }}
+!
+{% endif %}
+{% if snmpv3 is defined %}
+snmp-server group {{ snmpv3.group }} v3 priv
+snmp-server user {{ snmpv3.user }} {{ snmpv3.group }} v3 auth sha {{ snmpv3.auth_pass }} priv aes 128 {{ snmpv3.priv_pass }}
+!
+{% endif %}
+!
 banner motd ^C
 Authorized Access Only - {{ item.hostname }}
 ^C
@@ -67,6 +88,6 @@ ip default-gateway {{ item.mgmt_svi.gateway }}
 line vty 0 4
  exec-timeout 10 0
  transport input ssh
- login local
+ login authentication default
 !
 end

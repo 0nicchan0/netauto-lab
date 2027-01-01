@@ -5,6 +5,8 @@ R1-CORE,MGMT-03,Management,VTY SSH-only transport,PASS,All VTY lines restrict tr
 R1-CORE,MGMT-04,Management,VTY idle timeout,PASS,exec-timeout set between 1 and 15 minutes
 R1-CORE,MGMT-05,Management,NTP & Syslog,PASS,Both NTP server and Syslog host configured
 R1-CORE,MGMT-06,Management,Login banner,PASS,Authorized access banner present
+R1-CORE,MGMT-07,Management,AAA & RADIUS auth,PASS,"aaa new-model, server, and default login with local fallback configured"
+R1-CORE,MGMT-08,Management,SNMPv3 authPriv,PASS,SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings
 R1-CORE,CTRL-01,Control,OSPF passive interfaces,PASS,Passive interfaces configured under OSPF
 R1-CORE,DATA-01,Data,WAN ACL & anti-spoofing,PASS,Outside interface ACL present with no RFC1918 source permits
 R1-CORE,L2-01,Layer 2,DHCP Snooping,N/A,Not a Layer 2 switch
@@ -16,6 +18,8 @@ R2-BRANCH,MGMT-03,Management,VTY SSH-only transport,PASS,All VTY lines restrict 
 R2-BRANCH,MGMT-04,Management,VTY idle timeout,PASS,exec-timeout set between 1 and 15 minutes
 R2-BRANCH,MGMT-05,Management,NTP & Syslog,PASS,Both NTP server and Syslog host configured
 R2-BRANCH,MGMT-06,Management,Login banner,PASS,Authorized access banner present
+R2-BRANCH,MGMT-07,Management,AAA & RADIUS auth,PASS,"aaa new-model, server, and default login with local fallback configured"
+R2-BRANCH,MGMT-08,Management,SNMPv3 authPriv,PASS,SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings
 R2-BRANCH,CTRL-01,Control,OSPF passive interfaces,PASS,Passive interfaces configured under OSPF
 R2-BRANCH,DATA-01,Data,WAN ACL & anti-spoofing,N/A,No ISP/outside interface on this device
 R2-BRANCH,L2-01,Layer 2,DHCP Snooping,N/A,Not a Layer 2 switch
@@ -27,6 +31,8 @@ SW1-BRANCH,MGMT-03,Management,VTY SSH-only transport,PASS,All VTY lines restrict
 SW1-BRANCH,MGMT-04,Management,VTY idle timeout,PASS,exec-timeout set between 1 and 15 minutes
 SW1-BRANCH,MGMT-05,Management,NTP & Syslog,PASS,Both NTP server and Syslog host configured
 SW1-BRANCH,MGMT-06,Management,Login banner,PASS,Authorized access banner present
+SW1-BRANCH,MGMT-07,Management,AAA & RADIUS auth,PASS,"aaa new-model, server, and default login with local fallback configured"
+SW1-BRANCH,MGMT-08,Management,SNMPv3 authPriv,PASS,SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings
 SW1-BRANCH,CTRL-01,Control,OSPF passive interfaces,N/A,OSPF not configured on this device
 SW1-BRANCH,DATA-01,Data,WAN ACL & anti-spoofing,N/A,No ISP/outside interface on this device
 SW1-BRANCH,L2-01,Layer 2,DHCP Snooping,PASS,"Global, VLAN snooping, and trusted uplink configured"
