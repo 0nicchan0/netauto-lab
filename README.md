@@ -1,3 +1,5 @@
+![NetDevOps Compliance Gate](https://github.com/0nicchan0/netauto-lab/actions/workflows/compliance.yml/badge.svg)
+
 # Network Automation & Compliance Lab (`netauto-lab`)
 
 Hands-on NetDevOps lab built in Python, Ansible, and Jinja2 on Ubuntu (WSL 2), covering network health monitoring, automated Cisco IOS configuration generation, and policy-as-code security auditing.
