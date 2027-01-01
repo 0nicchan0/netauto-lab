@@ -23,7 +23,7 @@
 
     - name: Run Python compliance audit against generated configs
       ansible.builtin.command:
-        cmd: "{{ playbook_dir }}/.venv/bin/python3 audit_configs.py"
+        cmd: "{{ ansible_playbook_python }} audit_configs.py"
         chdir: "{{ playbook_dir }}"
       register: audit_result
       changed_when: false
