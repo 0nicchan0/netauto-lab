@@ -111,12 +111,15 @@ ansible-playbook generate_config.yml
 # 5. Open the HTML compliance dashboard (WSL 2)
 explorer.exe "$(wslpath -w reports/compliance_dashboard.html)"
 
-# 6. Read-only live device audit + baseline drift diff
-python3 pull_and_audit.py --host <ROUTER_IP> --user <SSH_USER> --enable --diff
-```
+# 6. Read-only live device audit + baseline drift diff + auto-remediation
+python3 pull_and_audit.py --inventory devices.yml --diff --remediate
 
 # 7. Preview or generate Cisco IOS remediation CLI snippets for non-compliant configs
 python3 remediate_configs.py configs/ --dry-run
+
+# 8. Run the containerized NetDevOps test suite via Docker
+docker build -t netauto-lab .
+docker run --rm netauto-lab
 
 ## Repository Structure
 
