@@ -82,6 +82,10 @@ Cisco IOS/IOS-XE ──[Netmiko SSH]──► pull_and_audit.py ──► 13-Rul
    - Evaluates non-compliant configs against the 13-rule baseline and generates context-aware Cisco IOS CLI remediation snippets (`remediations/<HOSTNAME>_remediation.cfg`) tagged by severity (`CRITICAL`, `HIGH`, `MEDIUM`).
    - Automatically detects device-specific details such as legacy SNMP community strings, OSPF process IDs, ISP interfaces, and active access/trunk ports, with a `--dry-run` preview mode.
 
+7. **GitHub Security SARIF & Containerized CI (`export_sarif.py`, `Dockerfile`)**
+   - Exports compliance findings in SARIF v2.1.0 (`reports/compliance.sarif`) for GitHub Code Scanning with CVSS-aligned severity scores.
+   - Builds and tests the Docker image in CI (verifying `.vault_pass` and runtime configs are excluded) and publishes `ghcr.io/0nicchan0/netauto-lab:latest` to GitHub Packages on merge to `main`.
+
 ## Secret Management & Security Posture
 
 - **Zero plaintext secrets in Git:** RADIUS shared secrets and SNMPv3 `authPriv` credentials live exclusively in AES-256 encrypted `vault.yml`.

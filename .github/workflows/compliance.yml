@@ -11,6 +11,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  security-events: write
 
 concurrency:
   group: "pages"
@@ -55,6 +56,17 @@ jobs:
       - name: Generate Cisco configs and enforce compliance gate
         run: ansible-playbook generate_config.yml
 
+      - name: Export SARIF compliance report
+        if: always() && hashFiles('configs/*.cfg') != ''
+        run: python3 export_sarif.py configs/ --output reports/compliance.sarif
+
+      - name: Upload SARIF to GitHub Security
+        if: always() && hashFiles('reports/compliance.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: reports/compliance.sarif
+          category: netauto-compliance
+
       - name: Upload compliance reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -89,3 +101,38 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  docker-image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t ghcr.io/0nicchan0/netauto-lab:latest .
+
+      - name: Run pytest suite inside container
+        run: docker run --rm ghcr.io/0nicchan0/netauto-lab:latest
+
+      - name: Verify no secrets baked into Docker image
+        run: |
+          docker run --rm ghcr.io/0nicchan0/netauto-lab:latest sh -c \
+            "test ! -f .vault_pass && test ! -d configs && test ! -d live_configs"
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push Docker image to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker tag ghcr.io/0nicchan0/netauto-lab:latest ghcr.io/0nicchan0/netauto-lab:${{ github.sha }}
+          docker push ghcr.io/0nicchan0/netauto-lab:latest
+          docker push ghcr.io/0nicchan0/netauto-lab:${{ github.sha }}
