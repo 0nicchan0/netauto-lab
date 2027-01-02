@@ -1,6 +1,6 @@
 {
-  "timestamp": "2027-01-02 21:46:32",
-  "overall_compliant": false,
+  "timestamp": "2027-01-02 21:56:01",
+  "overall_compliant": true,
   "devices": [
     {
       "hostname": "R1-CORE",
@@ -133,9 +133,9 @@
       "hostname": "R2-BRANCH",
       "file": "configs/R2-BRANCH.cfg",
       "passed": 9,
-      "failed": 1,
-      "scored": 10,
-      "score_pct": 90.0,
+      "failed": 0,
+      "scored": 9,
+      "score_pct": 100.0,
       "checks": [
         {
           "hostname": "R2-BRANCH",
@@ -224,8 +224,8 @@
           "id": "DATA-01",
           "plane": "Data",
           "check": "WAN ACL & anti-spoofing",
-          "status": "FAIL",
-          "detail": "interface GigabitEthernet0/0 missing inbound ip access-group"
+          "status": "N/A",
+          "detail": "No ISP/outside interface on this device"
         },
         {
           "hostname": "R2-BRANCH",

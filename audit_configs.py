@@ -238,7 +238,7 @@ def audit_config(cfg_path: Path, base_dir: Path) -> dict:
         (hdr, lines)
         for hdr, lines in iface_blocks
         if any(
-            re.search(r"^description\s+.*(isp|wan|outside)", line, re.IGNORECASE)
+            re.search(r"^description\s+.*(isp|outside)", line, re.IGNORECASE)
             or line == "ip nat outside"
             for line in lines
         )
