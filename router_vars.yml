@@ -9,15 +9,13 @@ aaa:
   auth_port: 1812
   acct_port: 1813
   group_name: RADIUS-SERVERS
-  # Lab placeholder — encrypt with Ansible Vault in production
-  key: LabRadiusKey_ChangeMe
+  key: "{{ vault_radius_key }}"
 
 snmpv3:
   group: NETOPS-RO
   user: netops-monitor
-  # Lab placeholders — encrypt with Ansible Vault in production
-  auth_pass: LabAuthPass_ChangeMe
-  priv_pass: LabPrivPass_ChangeMe
+  auth_pass: "{{ vault_snmp_auth_pass }}"
+  priv_pass: "{{ vault_snmp_priv_pass }}"
 
 routers:
   - hostname: R1-CORE
