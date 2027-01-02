@@ -1,4 +1,5 @@
 ![NetDevOps Compliance Gate](https://github.com/0nicchan0/netauto-lab/actions/workflows/compliance.yml/badge.svg)
+[![Live Compliance Dashboard](https://img.shields.io/badge/Compliance_Dashboard-Live-2ea043?logo=githubpages&logoColor=white)](https://0nicchan0.github.io/netauto-lab/)
 
 # Network Automation & Compliance Lab (`netauto-lab`)
 
