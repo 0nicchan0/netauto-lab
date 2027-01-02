@@ -358,3 +358,132 @@ def test_main_inventory_with_diff_detects_drift_across_rack(
     assert rc == 1
     assert "No configuration drift" in (reports_dir / "R1-CORE_drift.diff").read_text(encoding="utf-8")
     assert "+no ip dhcp snooping" in (reports_dir / "SW1-BRANCH_drift.diff").read_text(encoding="utf-8")
+
+def test_main_with_remediate_triggers_remediator_on_audit_failure(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["pull_and_audit.py", "--host", "10.99.0.1", "--user", "netops", "--remediate"],
+    )
+    monkeypatch.setattr(
+        pull_and_audit,
+        "pull_running_config",
+        lambda **kwargs: "hostname LAB-R1\nline vty 0 4\n transport input telnet\n",
+    )
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], check: bool = False) -> MagicMock:
+        calls.append(cmd)
+        return MagicMock(returncode=1 if len(calls) == 1 else 0)
+
+    monkeypatch.setattr(pull_and_audit.subprocess, "run", fake_run)
+
+    rc = pull_and_audit.main()
+    assert rc == 1
+    assert len(calls) == 2
+    assert calls[0][1].endswith("audit_configs.py")
+    assert calls[1][1].endswith("remediate_configs.py")
+    assert "--output-dir" in calls[1]
+    assert "--dry-run" not in calls[1]
+
+
+def test_main_with_remediate_dry_run_passes_dry_run_flag(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["pull_and_audit.py", "--host", "10.99.0.1", "--user", "netops", "--remediate-dry-run"],
+    )
+    monkeypatch.setattr(
+        pull_and_audit,
+        "pull_running_config",
+        lambda **kwargs: "hostname LAB-R1\n",
+    )
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], check: bool = False) -> MagicMock:
+        calls.append(cmd)
+        return MagicMock(returncode=1 if len(calls) == 1 else 0)
+
+    monkeypatch.setattr(pull_and_audit.subprocess, "run", fake_run)
+
+    rc = pull_and_audit.main()
+    assert rc == 1
+    assert len(calls) == 2
+    assert "--dry-run" in calls[1]
+
+
+def test_main_with_remediate_skips_remediator_when_audit_passes(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["pull_and_audit.py", "--host", "10.99.0.1", "--user", "netops", "--remediate"],
+    )
+    monkeypatch.setattr(
+        pull_and_audit,
+        "pull_running_config",
+        lambda **kwargs: "hostname LAB-R1\nip ssh version 2\n",
+    )
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], check: bool = False) -> MagicMock:
+        calls.append(cmd)
+        return MagicMock(returncode=0)
+
+    monkeypatch.setattr(pull_and_audit.subprocess, "run", fake_run)
+
+    rc = pull_and_audit.main()
+    assert rc == 0
+    assert len(calls) == 1
+    assert calls[0][1].endswith("audit_configs.py")
+
+
+def test_main_with_custom_remediation_dir(tmp_path: Path, monkeypatch) -> None:
+    custom_dir = tmp_path / "custom_fixes"
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "pull_and_audit.py",
+            "--host",
+            "10.99.0.1",
+            "--user",
+            "netops",
+            "--remediate",
+            "--remediation-dir",
+            str(custom_dir),
+        ],
+    )
+    monkeypatch.setattr(
+        pull_and_audit,
+        "pull_running_config",
+        lambda **kwargs: "hostname LAB-R1\n",
+    )
+
+    calls: list[list[str]] = []
+
+    def fake_run(cmd: list[str], check: bool = False) -> MagicMock:
+        calls.append(cmd)
+        return MagicMock(returncode=1 if len(calls) == 1 else 0)
+
+    monkeypatch.setattr(pull_and_audit.subprocess, "run", fake_run)
+
+    rc = pull_and_audit.main()
+    assert rc == 1
+    assert str(custom_dir) in calls[1]

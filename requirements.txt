@@ -1,5 +1,6 @@
 ansible
 ansible-pylibssh
+ansible-core
 netmiko
 nornir
 nornir-netmiko
@@ -7,3 +8,4 @@ nornir-utils
 requests
 pytest
 netmiko
+PyYAML

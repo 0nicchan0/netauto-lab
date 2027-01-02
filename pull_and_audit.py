@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pull live Cisco IOS/IOS-XE running-configs via Netmiko (single or parallel inventory), audit compliance, and check drift."""
+"""Pull live Cisco IOS/IOS-XE running-configs via Netmiko (single or parallel inventory), audit compliance, check drift, and auto-remediate."""
 
 from __future__ import annotations
 
@@ -175,7 +175,7 @@ def pull_single_target(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Pull running-config from live Cisco devices, audit compliance, and check drift."
+        description="Pull running-config from live Cisco devices, audit compliance, check drift, and auto-remediate."
     )
     parser.add_argument("--host", help="Single target router/switch IP or hostname")
     parser.add_argument("--user", help="SSH username (required with --host; optional override for --inventory)")
@@ -202,6 +202,22 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help="Custom golden config file path for --diff in --host mode",
+    )
+    parser.add_argument(
+        "--remediate",
+        action="store_true",
+        help="Auto-generate Cisco IOS remediation CLI scripts when live audit finds violations",
+    )
+    parser.add_argument(
+        "--remediate-dry-run",
+        action="store_true",
+        help="Preview remediation CLI scripts to stdout on audit failure without writing files",
+    )
+    parser.add_argument(
+        "--remediation-dir",
+        type=Path,
+        default=None,
+        help="Custom output directory for generated remediation scripts (default: remediations/)",
     )
     args = parser.parse_args()
     if not args.inventory and not args.host:
@@ -277,6 +293,23 @@ def main() -> int:
         check=False,
     )
     exit_code = 1 if (failed_pulls or audit_proc.returncode != 0) else 0
+
+    if args.remediate or args.remediate_dry_run:
+        if audit_proc.returncode == 0:
+            print("\n[OK] Live configs are 100% compliant — skipping remediation generation.")
+        else:
+            rem_dir = args.remediation_dir if args.remediation_dir else (base_dir / "remediations")
+            rem_cmd = [
+                sys.executable,
+                str(base_dir / "remediate_configs.py"),
+                str(live_dir),
+                "--output-dir",
+                str(rem_dir),
+            ]
+            if args.remediate_dry_run:
+                rem_cmd.append("--dry-run")
+            print("\n[*] Compliance failures detected — generating Cisco IOS remediation plans...")
+            subprocess.run(rem_cmd, check=False)
 
     if args.diff:
         reports_dir = base_dir / "reports"
