@@ -86,6 +86,9 @@ Cisco IOS/IOS-XE ──[Netmiko SSH]──► pull_and_audit.py ──► 13-Rul
    - Exports compliance findings in SARIF v2.1.0 (`reports/compliance.sarif`) for GitHub Code Scanning with CVSS-aligned severity scores.
    - Builds and tests the Docker image in CI (verifying `.vault_pass` and runtime configs are excluded) and publishes `ghcr.io/0nicchan0/netauto-lab:latest` to GitHub Packages on merge to `main`.
 
+8. **Docs-as-Code Topology & As-Built Generator (`generate_docs.py`)**
+   - Parses rendered Cisco IOS configs to auto-generate [As-Built Network Documentation](reports/network_as_built.md) with a Mermaid.js topology diagram, IP/interface matrix, VLAN database, and OSPF summary on every CI run.
+
 ## Secret Management & Security Posture
 
 - **Zero plaintext secrets in Git:** RADIUS shared secrets and SNMPv3 `authPriv` credentials live exclusively in AES-256 encrypted `vault.yml`.
