@@ -6,3 +6,4 @@ nornir-netmiko
 nornir-utils
 requests
 pytest
+netmiko
