@@ -1,16 +1,19 @@
 {
-  "generated_at": "2027-01-02 00:13:51",
+  "timestamp": "2027-01-02 21:56:01",
+  "overall_compliant": true,
   "devices": [
     {
       "hostname": "R1-CORE",
       "file": "configs/R1-CORE.cfg",
       "passed": 10,
-      "total_applicable": 10,
+      "failed": 0,
+      "scored": 10,
       "score_pct": 100.0,
       "checks": [
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-01",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-01",
           "plane": "Management",
           "check": "Password encryption",
           "status": "PASS",
@@ -18,7 +21,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-02",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-02",
           "plane": "Management",
           "check": "SSH v2 enforced",
           "status": "PASS",
@@ -26,7 +30,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-03",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-03",
           "plane": "Management",
           "check": "VTY SSH-only transport",
           "status": "PASS",
@@ -34,7 +39,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-04",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-04",
           "plane": "Management",
           "check": "VTY idle timeout",
           "status": "PASS",
@@ -42,7 +48,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-05",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-05",
           "plane": "Management",
           "check": "NTP & Syslog",
           "status": "PASS",
@@ -50,7 +57,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-06",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-06",
           "plane": "Management",
           "check": "Login banner",
           "status": "PASS",
@@ -58,7 +66,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-07",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-07",
           "plane": "Management",
           "check": "AAA & RADIUS auth",
           "status": "PASS",
@@ -66,7 +75,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "MGMT-08",
+          "file": "configs/R1-CORE.cfg",
+          "id": "MGMT-08",
           "plane": "Management",
           "check": "SNMPv3 authPriv",
           "status": "PASS",
@@ -74,7 +84,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "CTRL-01",
+          "file": "configs/R1-CORE.cfg",
+          "id": "CTRL-01",
           "plane": "Control",
           "check": "OSPF passive interfaces",
           "status": "PASS",
@@ -82,7 +93,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "DATA-01",
+          "file": "configs/R1-CORE.cfg",
+          "id": "DATA-01",
           "plane": "Data",
           "check": "WAN ACL & anti-spoofing",
           "status": "PASS",
@@ -90,7 +102,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "L2-01",
+          "file": "configs/R1-CORE.cfg",
+          "id": "L2-01",
           "plane": "Layer 2",
           "check": "DHCP Snooping",
           "status": "N/A",
@@ -98,7 +111,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "L2-02",
+          "file": "configs/R1-CORE.cfg",
+          "id": "L2-02",
           "plane": "Layer 2",
           "check": "Access port hardening",
           "status": "N/A",
@@ -106,7 +120,8 @@
         },
         {
           "hostname": "R1-CORE",
-          "rule_id": "L2-03",
+          "file": "configs/R1-CORE.cfg",
+          "id": "L2-03",
           "plane": "Layer 2",
           "check": "Trunk port hardening",
           "status": "N/A",
@@ -118,12 +133,14 @@
       "hostname": "R2-BRANCH",
       "file": "configs/R2-BRANCH.cfg",
       "passed": 9,
-      "total_applicable": 9,
+      "failed": 0,
+      "scored": 9,
       "score_pct": 100.0,
       "checks": [
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-01",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-01",
           "plane": "Management",
           "check": "Password encryption",
           "status": "PASS",
@@ -131,7 +148,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-02",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-02",
           "plane": "Management",
           "check": "SSH v2 enforced",
           "status": "PASS",
@@ -139,7 +157,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-03",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-03",
           "plane": "Management",
           "check": "VTY SSH-only transport",
           "status": "PASS",
@@ -147,7 +166,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-04",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-04",
           "plane": "Management",
           "check": "VTY idle timeout",
           "status": "PASS",
@@ -155,7 +175,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-05",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-05",
           "plane": "Management",
           "check": "NTP & Syslog",
           "status": "PASS",
@@ -163,7 +184,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-06",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-06",
           "plane": "Management",
           "check": "Login banner",
           "status": "PASS",
@@ -171,7 +193,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-07",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-07",
           "plane": "Management",
           "check": "AAA & RADIUS auth",
           "status": "PASS",
@@ -179,7 +202,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "MGMT-08",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "MGMT-08",
           "plane": "Management",
           "check": "SNMPv3 authPriv",
           "status": "PASS",
@@ -187,7 +211,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "CTRL-01",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "CTRL-01",
           "plane": "Control",
           "check": "OSPF passive interfaces",
           "status": "PASS",
@@ -195,7 +220,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "DATA-01",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "DATA-01",
           "plane": "Data",
           "check": "WAN ACL & anti-spoofing",
           "status": "N/A",
@@ -203,7 +229,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "L2-01",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "L2-01",
           "plane": "Layer 2",
           "check": "DHCP Snooping",
           "status": "N/A",
@@ -211,7 +238,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "L2-02",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "L2-02",
           "plane": "Layer 2",
           "check": "Access port hardening",
           "status": "N/A",
@@ -219,7 +247,8 @@
         },
         {
           "hostname": "R2-BRANCH",
-          "rule_id": "L2-03",
+          "file": "configs/R2-BRANCH.cfg",
+          "id": "L2-03",
           "plane": "Layer 2",
           "check": "Trunk port hardening",
           "status": "N/A",
@@ -231,12 +260,14 @@
       "hostname": "SW1-BRANCH",
       "file": "configs/SW1-BRANCH.cfg",
       "passed": 11,
-      "total_applicable": 11,
+      "failed": 0,
+      "scored": 11,
       "score_pct": 100.0,
       "checks": [
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-01",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-01",
           "plane": "Management",
           "check": "Password encryption",
           "status": "PASS",
@@ -244,7 +275,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-02",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-02",
           "plane": "Management",
           "check": "SSH v2 enforced",
           "status": "PASS",
@@ -252,7 +284,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-03",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-03",
           "plane": "Management",
           "check": "VTY SSH-only transport",
           "status": "PASS",
@@ -260,7 +293,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-04",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-04",
           "plane": "Management",
           "check": "VTY idle timeout",
           "status": "PASS",
@@ -268,7 +302,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-05",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-05",
           "plane": "Management",
           "check": "NTP & Syslog",
           "status": "PASS",
@@ -276,7 +311,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-06",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-06",
           "plane": "Management",
           "check": "Login banner",
           "status": "PASS",
@@ -284,7 +320,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-07",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-07",
           "plane": "Management",
           "check": "AAA & RADIUS auth",
           "status": "PASS",
@@ -292,7 +329,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "MGMT-08",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "MGMT-08",
           "plane": "Management",
           "check": "SNMPv3 authPriv",
           "status": "PASS",
@@ -300,7 +338,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "CTRL-01",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "CTRL-01",
           "plane": "Control",
           "check": "OSPF passive interfaces",
           "status": "N/A",
@@ -308,7 +347,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "DATA-01",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "DATA-01",
           "plane": "Data",
           "check": "WAN ACL & anti-spoofing",
           "status": "N/A",
@@ -316,7 +356,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "L2-01",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "L2-01",
           "plane": "Layer 2",
           "check": "DHCP Snooping",
           "status": "PASS",
@@ -324,7 +365,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "L2-02",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "L2-02",
           "plane": "Layer 2",
           "check": "Access port hardening",
           "status": "PASS",
@@ -332,7 +374,8 @@
         },
         {
           "hostname": "SW1-BRANCH",
-          "rule_id": "L2-03",
+          "file": "configs/SW1-BRANCH.cfg",
+          "id": "L2-03",
           "plane": "Layer 2",
           "check": "Trunk port hardening",
           "status": "PASS",
