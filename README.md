@@ -78,6 +78,10 @@ Cisco IOS/IOS-XE ──[Netmiko SSH]──► pull_and_audit.py ──► 13-Rul
 5. **Automated Regression & Mock Test Suite (`tests/`)**
    - 22 `pytest` checks covering compliant baselines, intentional policy violations (Telnet, SNMPv2c, RFC1918 WAN permits, native VLAN 1, missing BPDU Guard/DHCP Snooping), mocked Netmiko SSH collection, and `--diff` drift detection.
 
+6. **Automated Cisco IOS Remediation Generator (`remediate_configs.py`)**
+   - Evaluates non-compliant configs against the 13-rule baseline and generates context-aware Cisco IOS CLI remediation snippets (`remediations/<HOSTNAME>_remediation.cfg`) tagged by severity (`CRITICAL`, `HIGH`, `MEDIUM`).
+   - Automatically detects device-specific details such as legacy SNMP community strings, OSPF process IDs, ISP interfaces, and active access/trunk ports, with a `--dry-run` preview mode.
+
 ## Secret Management & Security Posture
 
 - **Zero plaintext secrets in Git:** RADIUS shared secrets and SNMPv3 `authPriv` credentials live exclusively in AES-256 encrypted `vault.yml`.
@@ -110,6 +114,9 @@ explorer.exe "$(wslpath -w reports/compliance_dashboard.html)"
 # 6. Read-only live device audit + baseline drift diff
 python3 pull_and_audit.py --host <ROUTER_IP> --user <SSH_USER> --enable --diff
 ```
+
+# 7. Preview or generate Cisco IOS remediation CLI snippets for non-compliant configs
+python3 remediate_configs.py configs/ --dry-run
 
 ## Repository Structure
 

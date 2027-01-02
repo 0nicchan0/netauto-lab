@@ -23,3 +23,10 @@ live_configs/
 configs/
 live_configs/
 devices.yml
+
+# Secrets & rendered/pulled configs (never commit to Git)
+.vault_pass
+configs/
+live_configs/
+devices.yml
+remediations/
