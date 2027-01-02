@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NetDevOps Compliance Dashboard — netauto-lab</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --pass: #2ea043;
+      --fail: #f85149;
+      --na: #6e7681;
+      --accent: #58a6ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1150px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+    h1 { margin: 0; font-size: 1.6rem; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+    .gate-pill {
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+    }
+    .gate-pass { background: rgba(46, 160, 67, 0.18); color: #3fb950; border: 1px solid var(--pass); }
+    .gate-fail { background: rgba(248, 81, 73, 0.18); color: #ff7b72; border: 1px solid var(--fail); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.25rem;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.75rem; font-weight: 700; margin-top: 0.25rem; }
+    .filters { display: flex; gap: 0.5rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .filter-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(88, 166, 255, 0.12); }
+    .device-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      overflow: hidden;
+    }
+    .device-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .device-header h2 { margin: 0; font-size: 1.15rem; }
+    .cfg-path { color: var(--muted); font-size: 0.85rem; font-family: monospace; }
+    .device-score { min-width: 180px; text-align: right; }
+    .score-text { font-weight: 600; font-size: 0.95rem; }
+    .progress-track {
+      height: 8px;
+      background: #21262d;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 0.65rem 1rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; background: #12171e; }
+    tr:last-child td { border-bottom: none; }
+    code { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .detail { color: var(--muted); }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-pass { background: rgba(46, 160, 67, 0.2); color: #3fb950; }
+    .badge-fail { background: rgba(248, 81, 73, 0.2); color: #ff7b72; }
+    .badge-na { background: rgba(110, 118, 129, 0.25); color: #8b949e; }
+    tr.hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>NetDevOps Compliance Dashboard</h1>
+        <div class="meta">Repository: <code>0nicchan0/netauto-lab</code> &bull; Generated: 2027-01-02 21:46:32</div>
+      </div>
+      <div class="gate-pill gate-fail">COMPLIANCE GATE: BLOCKED</div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Overall Score</div>
+        <div class="kpi-value">96.8%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Managed Devices</div>
+        <div class="kpi-value">3</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Checks Passed</div>
+        <div class="kpi-value" style="color: #3fb950;">30</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Checks Failed</div>
+        <div class="kpi-value" style="color: #ff7b72;">1</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Not Applicable</div>
+        <div class="kpi-value" style="color: var(--muted);">8</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button class="filter-btn active" onclick="filterRows('ALL', this)">All</button>
+      <button class="filter-btn" onclick="filterRows('PASS', this)">PASS (30)</button>
+      <button class="filter-btn" onclick="filterRows('FAIL', this)">FAIL (1)</button>
+      <button class="filter-btn" onclick="filterRows('N/A', this)">N/A (8)</button>
+    </div>
+
+    
+        <section class="device-card">
+          <div class="device-header">
+            <div>
+              <h2>R1-CORE</h2>
+              <span class="cfg-path">configs/R1-CORE.cfg</span>
+            </div>
+            <div class="device-score">
+              <span class="score-text">10/10 (100.0%)</span>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 100.0%; background: #2ea043;"></div>
+              </div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Plane</th>
+                <th>Check</th>
+                <th>Status</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-status="PASS"><td><code>MGMT-01</code></td><td>Management</td><td>Password encryption</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">service password-encryption enabled</td></tr><tr data-status="PASS"><td><code>MGMT-02</code></td><td>Management</td><td>SSH v2 enforced</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">ip ssh version 2 configured</td></tr><tr data-status="PASS"><td><code>MGMT-03</code></td><td>Management</td><td>VTY SSH-only transport</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">All VTY lines restrict transport to SSH</td></tr><tr data-status="PASS"><td><code>MGMT-04</code></td><td>Management</td><td>VTY idle timeout</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">exec-timeout set between 1 and 15 minutes</td></tr><tr data-status="PASS"><td><code>MGMT-05</code></td><td>Management</td><td>NTP &amp; Syslog</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Both NTP server and Syslog host configured</td></tr><tr data-status="PASS"><td><code>MGMT-06</code></td><td>Management</td><td>Login banner</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Authorized access banner present</td></tr><tr data-status="PASS"><td><code>MGMT-07</code></td><td>Management</td><td>AAA &amp; RADIUS auth</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">aaa new-model, server, and default login with local fallback configured</td></tr><tr data-status="PASS"><td><code>MGMT-08</code></td><td>Management</td><td>SNMPv3 authPriv</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings</td></tr><tr data-status="PASS"><td><code>CTRL-01</code></td><td>Control</td><td>OSPF passive interfaces</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Passive interfaces configured under OSPF</td></tr><tr data-status="PASS"><td><code>DATA-01</code></td><td>Data</td><td>WAN ACL &amp; anti-spoofing</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Outside interface ACL present with no RFC1918 source permits</td></tr><tr data-status="N/A"><td><code>L2-01</code></td><td>Layer 2</td><td>DHCP Snooping</td><td><span class="badge badge-na">N/A</span></td><td class="detail">Not a Layer 2 switch</td></tr><tr data-status="N/A"><td><code>L2-02</code></td><td>Layer 2</td><td>Access port hardening</td><td><span class="badge badge-na">N/A</span></td><td class="detail">Not a Layer 2 switch</td></tr><tr data-status="N/A"><td><code>L2-03</code></td><td>Layer 2</td><td>Trunk port hardening</td><td><span class="badge badge-na">N/A</span></td><td class="detail">Not a Layer 2 switch</td></tr>
+            </tbody>
+          </table>
+        </section>
+        
+        <section class="device-card">
+          <div class="device-header">
+            <div>
+              <h2>R2-BRANCH</h2>
+              <span class="cfg-path">configs/R2-BRANCH.cfg</span>
+            </div>
+            <div class="device-score">
+              <span class="score-text">9/10 (90.0%)</span>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 90.0%; background: #f85149;"></div>
+              </div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Plane</th>
+                <th>Check</th>
+                <th>Status</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-status="PASS"><td><code>MGMT-01</code></td><td>Management</td><td>Password encryption</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">service password-encryption enabled</td></tr><tr data-status="PASS"><td><code>MGMT-02</code></td><td>Management</td><td>SSH v2 enforced</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">ip ssh version 2 configured</td></tr><tr data-status="PASS"><td><code>MGMT-03</code></td><td>Management</td><td>VTY SSH-only transport</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">All VTY lines restrict transport to SSH</td></tr><tr data-status="PASS"><td><code>MGMT-04</code></td><td>Management</td><td>VTY idle timeout</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">exec-timeout set between 1 and 15 minutes</td></tr><tr data-status="PASS"><td><code>MGMT-05</code></td><td>Management</td><td>NTP &amp; Syslog</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Both NTP server and Syslog host configured</td></tr><tr data-status="PASS"><td><code>MGMT-06</code></td><td>Management</td><td>Login banner</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Authorized access banner present</td></tr><tr data-status="PASS"><td><code>MGMT-07</code></td><td>Management</td><td>AAA &amp; RADIUS auth</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">aaa new-model, server, and default login with local fallback configured</td></tr><tr data-status="PASS"><td><code>MGMT-08</code></td><td>Management</td><td>SNMPv3 authPriv</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings</td></tr><tr data-status="PASS"><td><code>CTRL-01</code></td><td>Control</td><td>OSPF passive interfaces</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Passive interfaces configured under OSPF</td></tr><tr data-status="FAIL"><td><code>DATA-01</code></td><td>Data</td><td>WAN ACL &amp; anti-spoofing</td><td><span class="badge badge-fail">FAIL</span></td><td class="detail">interface GigabitEthernet0/0 missing inbound ip access-group</td></tr><tr data-status="N/A"><td><code>L2-01</code></td><td>Layer 2</td><td>DHCP Snooping</td><td><span class="badge badge-na">N/A</span></td><td class="detail">Not a Layer 2 switch</td></tr><tr data-status="N/A"><td><code>L2-02</code></td><td>Layer 2</td><td>Access port hardening</td><td><span class="badge badge-na">N/A</span></td><td class="detail">Not a Layer 2 switch</td></tr><tr data-status="N/A"><td><code>L2-03</code></td><td>Layer 2</td><td>Trunk port hardening</td><td><span class="badge badge-na">N/A</span></td><td class="detail">Not a Layer 2 switch</td></tr>
+            </tbody>
+          </table>
+        </section>
+        
+        <section class="device-card">
+          <div class="device-header">
+            <div>
+              <h2>SW1-BRANCH</h2>
+              <span class="cfg-path">configs/SW1-BRANCH.cfg</span>
+            </div>
+            <div class="device-score">
+              <span class="score-text">11/11 (100.0%)</span>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 100.0%; background: #2ea043;"></div>
+              </div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Plane</th>
+                <th>Check</th>
+                <th>Status</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-status="PASS"><td><code>MGMT-01</code></td><td>Management</td><td>Password encryption</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">service password-encryption enabled</td></tr><tr data-status="PASS"><td><code>MGMT-02</code></td><td>Management</td><td>SSH v2 enforced</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">ip ssh version 2 configured</td></tr><tr data-status="PASS"><td><code>MGMT-03</code></td><td>Management</td><td>VTY SSH-only transport</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">All VTY lines restrict transport to SSH</td></tr><tr data-status="PASS"><td><code>MGMT-04</code></td><td>Management</td><td>VTY idle timeout</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">exec-timeout set between 1 and 15 minutes</td></tr><tr data-status="PASS"><td><code>MGMT-05</code></td><td>Management</td><td>NTP &amp; Syslog</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Both NTP server and Syslog host configured</td></tr><tr data-status="PASS"><td><code>MGMT-06</code></td><td>Management</td><td>Login banner</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Authorized access banner present</td></tr><tr data-status="PASS"><td><code>MGMT-07</code></td><td>Management</td><td>AAA &amp; RADIUS auth</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">aaa new-model, server, and default login with local fallback configured</td></tr><tr data-status="PASS"><td><code>MGMT-08</code></td><td>Management</td><td>SNMPv3 authPriv</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">SNMPv3 SHA+AES enforced with no legacy v1/v2c community strings</td></tr><tr data-status="N/A"><td><code>CTRL-01</code></td><td>Control</td><td>OSPF passive interfaces</td><td><span class="badge badge-na">N/A</span></td><td class="detail">OSPF not configured on this device</td></tr><tr data-status="N/A"><td><code>DATA-01</code></td><td>Data</td><td>WAN ACL &amp; anti-spoofing</td><td><span class="badge badge-na">N/A</span></td><td class="detail">No ISP/outside interface on this device</td></tr><tr data-status="PASS"><td><code>L2-01</code></td><td>Layer 2</td><td>DHCP Snooping</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Global, VLAN snooping, and trusted uplink configured</td></tr><tr data-status="PASS"><td><code>L2-02</code></td><td>Layer 2</td><td>Access port hardening</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Active access ports enforce PortFast, BPDU Guard &amp; Port Security</td></tr><tr data-status="PASS"><td><code>L2-03</code></td><td>Layer 2</td><td>Trunk port hardening</td><td><span class="badge badge-pass">PASS</span></td><td class="detail">Trunks disable DTP, prune VLANs, and move native VLAN off VLAN 1</td></tr>
+            </tbody>
+          </table>
+        </section>
+        
+  </div>
+  <script>
+    function filterRows(status, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('tbody tr').forEach(row => {
+        row.classList.toggle('hidden', status !== 'ALL' && row.dataset.status !== status);
+      });
+    }
+  </script>
+</body>
+</html>
