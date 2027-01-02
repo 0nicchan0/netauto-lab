@@ -56,7 +56,7 @@ jobs:
       - name: Generate Cisco configs and enforce compliance gate
         run: ansible-playbook generate_config.yml
 
-        - name: Export SARIF compliance report
+      - name: Export SARIF compliance report
         if: always() && hashFiles('configs/*.cfg') != ''
         run: python3 export_sarif.py configs/ --output reports/compliance.sarif
 
