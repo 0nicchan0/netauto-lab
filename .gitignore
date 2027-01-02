@@ -12,3 +12,8 @@ backups/
 # Secrets & rendered configs (generated dynamically at runtime)
 .vault_pass
 configs/
+
+# Secrets & rendered/pulled configs (never commit to Git)
+.vault_pass
+configs/
+live_configs/
