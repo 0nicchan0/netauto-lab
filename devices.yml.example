@@ -1,0 +1,16 @@
+# Copy to devices.yml (gitignored) and adjust for your lab network
+defaults:
+  port: 22
+  device_type: cisco_ios
+  enable: true
+
+devices:
+  - name: R1-CORE
+    host: 192.168.10.1
+    user: netops
+  - name: R2-BRANCH
+    host: 192.168.10.2
+    user: netops
+  - name: SW1-BRANCH
+    host: 192.168.10.3
+    user: netops

@@ -206,3 +206,155 @@ def test_main_returns_1_on_auth_or_timeout_failure(monkeypatch) -> None:
 
     monkeypatch.setattr(pull_and_audit, "pull_running_config", raise_timeout)
     assert pull_and_audit.main() == 1
+
+def test_load_inventory_merges_defaults(tmp_path: Path) -> None:
+    inv = tmp_path / "devices.yml"
+    inv.write_text(
+        "defaults:\n"
+        "  port: 2222\n"
+        "  device_type: cisco_xe\n"
+        "  enable: true\n"
+        "devices:\n"
+        "  - name: R1-CORE\n"
+        "    host: 10.0.0.1\n"
+        "    user: netops\n"
+        "  - name: SW1-BRANCH\n"
+        "    host: 10.0.0.2\n"
+        "    user: switchadmin\n"
+        "    port: 22\n",
+        encoding="utf-8",
+    )
+    targets = pull_and_audit.load_inventory(inv)
+    assert len(targets) == 2
+    assert targets[0]["port"] == 2222
+    assert targets[0]["device_type"] == "cisco_xe"
+    assert targets[0]["enable"] is True
+    assert targets[1]["port"] == 22
+    assert targets[1]["user"] == "switchadmin"
+
+
+def test_main_inventory_pulls_multiple_devices_in_parallel_and_audits(
+    tmp_path: Path, monkeypatch
+) -> None:
+    inv = tmp_path / "devices.yml"
+    inv.write_text(
+        "devices:\n"
+        "  - name: R1-CORE\n"
+        "    host: 10.99.0.1\n"
+        "    user: netops\n"
+        "  - name: R2-BRANCH\n"
+        "    host: 10.99.0.2\n"
+        "    user: netops\n",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["pull_and_audit.py", "--inventory", str(inv), "--workers", "2"],
+    )
+
+    def fake_pull(**kwargs) -> str:
+        name = "R1-CORE" if kwargs["host"] == "10.99.0.1" else "R2-BRANCH"
+        return f"hostname {name}\nservice password-encryption\n"
+
+    monkeypatch.setattr(pull_and_audit, "pull_running_config", fake_pull)
+    monkeypatch.setattr(
+        pull_and_audit.subprocess,
+        "run",
+        lambda cmd, check=False: MagicMock(returncode=0),
+    )
+
+    rc = pull_and_audit.main()
+    live_dir = tmp_path.resolve() / "live_configs"
+    assert rc == 0
+    assert (live_dir / "R1-CORE.cfg").exists()
+    assert (live_dir / "R2-BRANCH.cfg").exists()
+
+
+def test_main_inventory_handles_partial_failure_without_aborting(
+    tmp_path: Path, monkeypatch
+) -> None:
+    inv = tmp_path / "devices.yml"
+    inv.write_text(
+        "devices:\n"
+        "  - name: R1-CORE\n"
+        "    host: 10.99.0.1\n"
+        "    user: netops\n"
+        "  - name: R2-DOWN\n"
+        "    host: 10.99.0.99\n"
+        "    user: netops\n",
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["pull_and_audit.py", "--inventory", str(inv)],
+    )
+
+    def fake_pull(**kwargs) -> str:
+        if kwargs["host"] == "10.99.0.99":
+            raise NetmikoTimeoutException("Unreachable")
+        return "hostname R1-CORE\nip ssh version 2\n"
+
+    monkeypatch.setattr(pull_and_audit, "pull_running_config", fake_pull)
+    monkeypatch.setattr(
+        pull_and_audit.subprocess,
+        "run",
+        lambda cmd, check=False: MagicMock(returncode=0),
+    )
+
+    rc = pull_and_audit.main()
+    assert rc == 1
+    assert (tmp_path.resolve() / "live_configs" / "R1-CORE.cfg").exists()
+
+
+def test_main_inventory_with_diff_detects_drift_across_rack(
+    tmp_path: Path, monkeypatch
+) -> None:
+    inv = tmp_path / "devices.yml"
+    inv.write_text(
+        "devices:\n"
+        "  - name: R1-CORE\n"
+        "    host: 10.99.0.1\n"
+        "    user: netops\n"
+        "  - name: SW1-BRANCH\n"
+        "    host: 10.99.0.2\n"
+        "    user: netops\n",
+        encoding="utf-8",
+    )
+    configs_dir = tmp_path / "configs"
+    configs_dir.mkdir()
+    (configs_dir / "R1-CORE.cfg").write_text("hostname R1-CORE\nip ssh version 2\n", encoding="utf-8")
+    (configs_dir / "SW1-BRANCH.cfg").write_text("hostname SW1-BRANCH\nip dhcp snooping\n", encoding="utf-8")
+
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["pull_and_audit.py", "--inventory", str(inv), "--diff"],
+    )
+
+    def fake_pull(**kwargs) -> str:
+        if kwargs["host"] == "10.99.0.1":
+            return "hostname R1-CORE\nip ssh version 2\n"
+        return "hostname SW1-BRANCH\nno ip dhcp snooping\n"
+
+    monkeypatch.setattr(pull_and_audit, "pull_running_config", fake_pull)
+    monkeypatch.setattr(
+        pull_and_audit.subprocess,
+        "run",
+        lambda cmd, check=False: MagicMock(returncode=0),
+    )
+
+    rc = pull_and_audit.main()
+    reports_dir = tmp_path.resolve() / "reports"
+    assert rc == 1
+    assert "No configuration drift" in (reports_dir / "R1-CORE_drift.diff").read_text(encoding="utf-8")
+    assert "+no ip dhcp snooping" in (reports_dir / "SW1-BRANCH_drift.diff").read_text(encoding="utf-8")
