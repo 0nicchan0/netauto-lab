@@ -25,6 +25,57 @@ def test_extract_hostname_falls_back_to_host_ip() -> None:
     assert pull_and_audit.extract_hostname(cfg, "10.0.0.1") == "10.0.0.1"
 
 
+def test_normalize_config_strips_cisco_ios_noise() -> None:
+    noisy_cfg = (
+        "Building configuration...\n"
+        "Current configuration : 4123 bytes\n"
+        "! Last configuration change at 14:22:01 UTC Sat Jan 2 2027\n"
+        "! NVRAM config last updated at 14:22:05 UTC Sat Jan 2 2027\n"
+        "!\n"
+        "hostname R1-CORE   \n"
+        "\n"
+        "service password-encryption\n"
+        "!\n"
+    )
+    assert pull_and_audit.normalize_config(noisy_cfg) == [
+        "hostname R1-CORE",
+        "service password-encryption",
+    ]
+
+
+def test_diff_against_baseline_ignores_runtime_noise(tmp_path: Path) -> None:
+    baseline = tmp_path / "R1-CORE.cfg"
+    baseline.write_text("hostname R1-CORE\nip ssh version 2\n", encoding="utf-8")
+
+    live_cfg = (
+        "Building configuration...\n"
+        "Current configuration : 1200 bytes\n"
+        "!\n"
+        "hostname R1-CORE\n"
+        "!\n"
+        "ip ssh version 2\n"
+    )
+    has_drift, diff_text = pull_and_audit.diff_against_baseline(live_cfg, baseline, "R1-CORE.cfg")
+    assert has_drift is False
+    assert diff_text == ""
+
+
+def test_diff_against_baseline_detects_unauthorized_change(tmp_path: Path) -> None:
+    baseline = tmp_path / "R1-CORE.cfg"
+    baseline.write_text(
+        "hostname R1-CORE\nline vty 0 4\n transport input ssh\n",
+        encoding="utf-8",
+    )
+
+    drifted_live = "hostname R1-CORE\nline vty 0 4\n transport input telnet ssh\n"
+    has_drift, diff_text = pull_and_audit.diff_against_baseline(
+        drifted_live, baseline, "R1-CORE.cfg"
+    )
+    assert has_drift is True
+    assert "- transport input ssh" in diff_text
+    assert "+ transport input telnet ssh" in diff_text
+
+
 def test_pull_running_config_calls_enable_when_secret_provided() -> None:
     mock_conn = MagicMock()
     mock_conn.send_command.return_value = "hostname LAB-R1\n!"
@@ -98,6 +149,42 @@ def test_main_saves_live_config_and_runs_auditor(tmp_path: Path, monkeypatch) ->
     assert "hostname LAB-R1" in saved_cfg.read_text(encoding="utf-8")
     assert recorded["cmd"][1].endswith("audit_configs.py")
     assert recorded["cmd"][2] == str(tmp_path.resolve() / "live_configs")
+
+
+def test_main_with_diff_writes_drift_report_and_returns_1_on_drift(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.setattr(pull_and_audit, "__file__", str(tmp_path / "pull_and_audit.py"))
+    monkeypatch.setenv("NETAUTO_SSH_PASS", "dummy-pass")
+
+    configs_dir = tmp_path / "configs"
+    configs_dir.mkdir()
+    (configs_dir / "LAB-R1.cfg").write_text(
+        "hostname LAB-R1\nip ssh version 2\n", encoding="utf-8"
+    )
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["pull_and_audit.py", "--host", "10.99.0.1", "--user", "netops", "--diff"],
+    )
+    monkeypatch.setattr(
+        pull_and_audit,
+        "pull_running_config",
+        lambda **kwargs: "hostname LAB-R1\nip ssh version 2\nsnmp-server community public RO\n",
+    )
+    monkeypatch.setattr(
+        pull_and_audit.subprocess,
+        "run",
+        lambda cmd, check=False: MagicMock(returncode=0),
+    )
+
+    rc = pull_and_audit.main()
+    diff_report = tmp_path.resolve() / "reports" / "LAB-R1_drift.diff"
+
+    assert rc == 1
+    assert diff_report.exists()
+    assert "+snmp-server community public RO" in diff_report.read_text(encoding="utf-8")
 
 
 def test_main_returns_1_on_auth_or_timeout_failure(monkeypatch) -> None:
