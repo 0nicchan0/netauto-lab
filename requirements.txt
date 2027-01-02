@@ -5,3 +5,4 @@ nornir
 nornir-netmiko
 nornir-utils
 requests
+pytest
