@@ -8,3 +8,7 @@ health_log.txt
 backups/
 *.retry
 .env
+
+# Secrets & rendered configs (generated dynamically at runtime)
+.vault_pass
+configs/

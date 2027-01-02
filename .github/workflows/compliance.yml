@@ -23,6 +23,17 @@ jobs:
       - name: Install Ansible Core
         run: pip install ansible-core
 
+      - name: Configure Ansible Vault password
+        env:
+          VAULT_PASS: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+        run: |
+          if [ -z "$VAULT_PASS" ]; then
+            echo "::error::Missing GitHub Secret: ANSIBLE_VAULT_PASSWORD"
+            exit 1
+          fi
+          printf '%s\n' "$VAULT_PASS" > .vault_pass
+          chmod 600 .vault_pass
+
       - name: Check playbook syntax
         run: ansible-playbook generate_config.yml --syntax-check
 
@@ -34,6 +45,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: compliance-reports
-          path: |
-            reports/
-            configs/
+          path: reports/

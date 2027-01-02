@@ -5,6 +5,7 @@
   vars_files:
     - router_vars.yml
     - switch_vars.yml
+    - vault.yml
 
   tasks:
     - name: Ensure configs output directory exists
