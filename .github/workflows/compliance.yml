@@ -60,6 +60,10 @@ jobs:
         if: always() && hashFiles('configs/*.cfg') != ''
         run: python3 export_sarif.py configs/ --output reports/compliance.sarif
 
+      - name: Generate as-built topology documentation
+        if: always() && hashFiles('configs/*.cfg') != ''
+        run: python3 generate_docs.py configs/ --output reports/network_as_built.md
+
       - name: Upload SARIF to GitHub Security
         if: always() && hashFiles('reports/compliance.sarif') != ''
         uses: github/codeql-action/upload-sarif@v3
